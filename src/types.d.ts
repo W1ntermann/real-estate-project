@@ -24,6 +24,11 @@ declare module "*.svg" {
   export default SVG;
 }
 
+declare module "*.mp4" {
+  const src: string;
+  export default src;
+}
+
 declare module "*.mp4.asset.json" {
   const asset: { url: string };
   export default asset;

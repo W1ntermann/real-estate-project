@@ -8,32 +8,42 @@ type Props = {
   poster: string;
   alt: string;
   className?: string;
-  /** Show large overlay button (for hero). Default: false → small chip. */
   large?: boolean;
+  autoPlay?: boolean;
 };
 
-/**
- * Cinematic looping video with play/pause + mute controls.
- * Autoplays muted on mount (browser policy), user can toggle either.
- */
-export function CinemaVideo({ src, poster, alt, className = "", large = false }: Props) {
+export function CinemaVideo({
+  src,
+  poster,
+  alt,
+  className = "",
+  large = false,
+  autoPlay = false,
+}: Props) {
   const ref = useRef<HTMLVideoElement>(null);
-  const [playing, setPlaying] = useState(true);
+  const [playing, setPlaying] = useState(autoPlay);
   const [muted, setMuted] = useState(true);
 
   useEffect(() => {
     const v = ref.current;
     if (!v) return;
     v.muted = true;
-    v.play().catch(() => setPlaying(false));
-  }, []);
+    if (!autoPlay) return;
+    v.play().then(() => setPlaying(true)).catch(() => setPlaying(false));
+  }, [autoPlay]);
 
   const toggle = () => {
     const v = ref.current;
     if (!v) return;
-    if (v.paused) { v.play(); setPlaying(true); }
-    else { v.pause(); setPlaying(false); }
+    if (v.paused) {
+      v.play();
+      setPlaying(true);
+    } else {
+      v.pause();
+      setPlaying(false);
+    }
   };
+
   const toggleMute = () => {
     const v = ref.current;
     if (!v) return;
@@ -51,35 +61,27 @@ export function CinemaVideo({ src, poster, alt, className = "", large = false }:
         playsInline
         loop
         muted
+        autoPlay={autoPlay}
         preload="metadata"
         className="w-full h-full object-cover"
         onPlay={() => setPlaying(true)}
         onPause={() => setPlaying(false)}
       />
 
-      {large ? (
-        // Big overlay control for hero — centered, faint until hover
-        <button
-          type="button"
+      <div className={`absolute ${large ? "bottom-4" : "top-4"} right-4 z-30 flex items-center gap-2`}>
+        <ControlChip
           onClick={toggle}
-          aria-label={playing ? "Призупинити відео" : "Відтворити відео"}
-          className="group absolute inset-0 z-20 flex items-center justify-center"
+          label={playing ? "Pause" : "Play"}
+          ariaLabel={playing ? "Призупинити" : "Відтворити"}
         >
-          <span
-            className="flex items-center justify-center h-20 w-20 rounded-full border border-chalk/30 bg-black/20 backdrop-blur-sm opacity-0 group-hover:opacity-100 transition-all duration-500 group-hover:scale-110"
-          >
-            <PlayPauseIcon playing={playing} />
-          </span>
-        </button>
-      ) : null}
-
-      {/* Floating control chip — always visible bottom-right */}
-      <div className="absolute bottom-4 right-4 z-30 flex items-center gap-2">
-        <ControlChip onClick={toggle} label={playing ? "Pause" : "Play"} ariaLabel={playing ? "Призупинити" : "Відтворити"}>
           <PlayPauseIcon playing={playing} small />
         </ControlChip>
         {large && (
-          <ControlChip onClick={toggleMute} label={muted ? "Sound on" : "Mute"} ariaLabel={muted ? "Увімкнути звук" : "Вимкнути звук"}>
+          <ControlChip
+            onClick={toggleMute}
+            label={muted ? "Sound on" : "Mute"}
+            ariaLabel={muted ? "Увімкнути звук" : "Вимкнути звук"}
+          >
             <SoundIcon muted={muted} />
           </ControlChip>
         )}
@@ -89,12 +91,23 @@ export function CinemaVideo({ src, poster, alt, className = "", large = false }:
 }
 
 function ControlChip({
-  onClick, children, label, ariaLabel,
-}: { onClick: () => void; children: React.ReactNode; label: string; ariaLabel: string }) {
+  onClick,
+  children,
+  label,
+  ariaLabel,
+}: {
+  onClick: () => void;
+  children: React.ReactNode;
+  label: string;
+  ariaLabel: string;
+}) {
   return (
     <button
       type="button"
-      onClick={(e) => { e.stopPropagation(); onClick(); }}
+      onClick={(e) => {
+        e.stopPropagation();
+        onClick();
+      }}
       aria-label={ariaLabel}
       className="flex items-center gap-2 px-3 py-2 rounded-full bg-white/[0.08] backdrop-blur-md border border-white/10 hover:bg-white/[0.16] transition-colors"
       style={{ boxShadow: "inset 0 1px 0 0 rgba(255,255,255,0.08)" }}
@@ -116,10 +129,22 @@ function ControlChip({
   );
 }
 
-function PlayPauseIcon({ playing, small = false }: { playing: boolean; small?: boolean }) {
+function PlayPauseIcon({
+  playing,
+  small = false,
+}: {
+  playing: boolean;
+  small?: boolean;
+}) {
   const s = small ? 12 : 22;
   return (
-    <svg width={s} height={s} viewBox="0 0 24 24" fill="none" aria-hidden="true">
+    <svg
+      width={s}
+      height={s}
+      viewBox="0 0 24 24"
+      fill="none"
+      aria-hidden="true"
+    >
       {playing ? (
         <>
           <rect x="6" y="5" width="4" height="14" fill="#fff" />
@@ -134,7 +159,17 @@ function PlayPauseIcon({ playing, small = false }: { playing: boolean; small?: b
 
 function SoundIcon({ muted }: { muted: boolean }) {
   return (
-    <svg width={12} height={12} viewBox="0 0 24 24" fill="none" aria-hidden="true" stroke="#fff" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+    <svg
+      width={12}
+      height={12}
+      viewBox="0 0 24 24"
+      fill="none"
+      aria-hidden="true"
+      stroke="#fff"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
       <path d="M11 5 L6 9 H3 v6 h3 l5 4 Z" fill="#fff" stroke="none" />
       {muted ? (
         <>

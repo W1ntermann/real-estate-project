@@ -2,6 +2,7 @@
 
 import { motion, useScroll, useTransform } from "motion/react";
 import { useRef } from "react";
+import { CinemaVideo } from "@/components/CinemaVideo";
 import heroImg from "@/assets/hero-penthouse.jpg";
 import villaImg from "@/assets/property-villa.jpg";
 import loftImg from "@/assets/property-loft.jpg";
@@ -48,10 +49,12 @@ function Hero() {
       className="relative h-[100svh] w-full overflow-hidden bg-void"
     >
       <motion.div style={{ y, scale }} className="absolute inset-0">
-        <motion.img
-          src={heroImg.src}
+        <CinemaVideo
+          src="/videos/hero-video.mp4"
+          poster={heroImg.src}
           alt="Кінематографічний кадр пентхауса"
-          className="h-full w-full object-cover"
+          large
+          autoPlay
         />
         <div className="absolute inset-0 bg-gradient-to-b from-void/30 via-void/10 to-void pointer-events-none" />
       </motion.div>
@@ -184,6 +187,7 @@ const properties: Property[] = [
     badge: "Новинка",
     img: heroImg,
     alt: "Пентхаус з панорамою міста",
+    video: "/videos/hero-video.mp4",
   },
   {
     title: "Вілла біля води",
@@ -192,6 +196,7 @@ const properties: Property[] = [
     badge: "Ексклюзив",
     img: villaImg,
     alt: "Сучасна вілла з басейном",
+    video: "/videos/video-villa.mp4",
   },
   {
     title: "Лофт у промзоні XIX ст.",
@@ -200,6 +205,7 @@ const properties: Property[] = [
     badge: "Архітектура",
     img: loftImg,
     alt: "Лофт з високими вікнами",
+    video: "/videos/video-loft.mp4",
   },
   {
     title: "Таунхаус у тихому кварталі",
@@ -208,6 +214,7 @@ const properties: Property[] = [
     badge: "Сім'я",
     img: townhouseImg,
     alt: "Таунхаус увечері",
+    video: "/videos/video-villa.mp4",
   },
 ];
 
@@ -221,16 +228,24 @@ function PropertyCard({ p, index }: { p: Property; index: number }) {
       className="editorial-card relative group cursor-pointer"
     >
       <div className="relative aspect-[4/5] overflow-hidden">
-        <motion.img
-          src={p.img.src}
-          alt={p.alt}
-          loading="lazy"
-          width={1280}
-          height={1600}
-          className="h-full w-full object-cover"
-          whileHover={{ scale: 1.06 }}
-          transition={{ duration: 1.2, ease }}
-        />
+        {p.video ? (
+          <CinemaVideo
+            src={p.video}
+            poster={p.img.src}
+            alt={p.alt}
+          />
+        ) : (
+          <motion.img
+            src={p.img.src}
+            alt={p.alt}
+            loading="lazy"
+            width={1280}
+            height={1600}
+            className="h-full w-full object-cover"
+            whileHover={{ scale: 1.06 }}
+            transition={{ duration: 1.2, ease }}
+          />
+        )}
         <div className="absolute inset-0 bg-gradient-to-t from-void via-void/30 to-transparent pointer-events-none" />
 
         <div
